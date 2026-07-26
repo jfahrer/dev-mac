@@ -42,23 +42,6 @@ license_output="$(sudo xcodebuild -license accept 2>&1)" || {
   fi
 }
 
-account_name="$(id -un)"
-current_shell="$(dscacheutil -q user -a name "$account_name" |
-  awk '$1 == "shell:" { print $2; exit }')"
-if [[ "$current_shell" != "/bin/bash" ]]; then
-  progress "Changing the default login shell to /bin/bash"
-  printf '%s\n' "macOS may prompt for the current account password. The new shell applies to new terminal sessions."
-  chsh -s /bin/bash "$account_name"
-  current_shell="$(dscacheutil -q user -a name "$account_name" |
-    awk '$1 == "shell:" { print $2; exit }')"
-  if [[ "$current_shell" != "/bin/bash" ]]; then
-    printf '%s\n' "error: the default login shell could not be verified; run: chsh -s /bin/bash" >&2
-    exit 1
-  fi
-else
-  progress "Default login shell is already /bin/bash"
-fi
-
 if ! command -v brew >/dev/null 2>&1; then
   progress "Installing Homebrew"
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
@@ -77,6 +60,38 @@ eval "$(brew shellenv)"
 
 progress "Installing Brewfile dependencies"
 brew bundle --file "$REPO_ROOT/Brewfile"
+
+brew_bash="$(brew --prefix)/bin/bash"
+if [[ ! -x "$brew_bash" ]]; then
+  printf 'error: expected executable %s; ensure bash is declared in the Brewfile.\n' "$brew_bash" >&2
+  exit 1
+fi
+
+# chsh refuses shells that are not listed in /etc/shells, so register the
+# Homebrew bash there first. grep -qxF matches the full line to avoid
+# appending a duplicate entry on reruns.
+if ! grep -qxF "$brew_bash" /etc/shells 2>/dev/null; then
+  progress "Registering $brew_bash in /etc/shells"
+  printf '%s\n' "macOS may prompt for the administrator password."
+  printf '%s\n' "$brew_bash" | sudo tee -a /etc/shells >/dev/null
+fi
+
+account_name="$(id -un)"
+current_shell="$(dscacheutil -q user -a name "$account_name" |
+  awk '$1 == "shell:" { print $2; exit }')"
+if [[ "$current_shell" != "$brew_bash" ]]; then
+  progress "Changing the default login shell to $brew_bash"
+  printf '%s\n' "macOS may prompt for the current account password. The new shell applies to new terminal sessions."
+  chsh -s "$brew_bash" "$account_name"
+  current_shell="$(dscacheutil -q user -a name "$account_name" |
+    awk '$1 == "shell:" { print $2; exit }')"
+  if [[ "$current_shell" != "$brew_bash" ]]; then
+    printf '%s\n' "error: the default login shell could not be verified; run: chsh -s $brew_bash" >&2
+    exit 1
+  fi
+else
+  progress "Default login shell is already $brew_bash"
+fi
 
 if [[ -e "$BASH_IT_DIR" ]]; then
   if ! git -C "$BASH_IT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then

@@ -4,7 +4,8 @@ Bootstrap a personal Mac with Homebrew, public dotfiles, `rcm`, and `mise`.
 Scripts are safe to rerun: they do not clean packages, overwrite conflicting
 files, reset Git changes, or restart the Mac.
 
-The bootstrap uses macOS's built-in `/bin/bash` as the default login shell.
+The bootstrap installs a modern Bash from Homebrew and sets it as the default
+login shell.
 
 ## Install
 
@@ -40,32 +41,21 @@ runs `script/bootstrap`. The bootstrap performs all of the following actions.
 - Requests the Xcode Command Line Tools when they are missing and stops so the
   installation can be completed before the bootstrap is rerun.
 - Accepts the Xcode license when full Xcode is installed.
-- Changes the current account's default login shell to macOS's built-in
-  `/bin/bash`.
 - Installs Homebrew when it is missing.
 - Installs every available macOS software update without automatically
   restarting the Mac. The script reports when a restart is required.
 
 ### Homebrew packages and applications
 
-`brew bundle` installs the following formulae declared in `Brewfile`:
+`brew bundle` installs the formulae declared in `Brewfile`.
 
-- `ack`, `bash-completion`, `cmake`, `colima`, `docker`, `docker-buildx`,
-  `docker-compose`, `docker-credential-helper`, `dockerfile-language-server`,
-  `dockutil`, `gh`, `git`, `gpg`, `htop`, `inetutils`, `lazygit`, `libpq`,
-  `lynx`, `mas`, `mise`, `moreutils`, `neovim`, `nmap`, `opencode`, `p7zip`,
-  `rcm`, `ripgrep`, `shellcheck`, `terminal-notifier`, `the_silver_searcher`,
-  `tldr`, `tmux`, `tree`, `vim`, `watch`, and `ykman`.
-
-It also installs these casks and fonts:
-
-- 1Password, 1Password CLI, Alfred, Brave Browser, Codex, Dash, Firefox,
-  Ghostty, Google Chrome, Google Drive, GPG Suite without Mail, Rectangle,
-  ScreenFlow, Slack, Sublime Text, SwitchResX, and Yubico Authenticator.
-- DejaVu Sans Mono Nerd Font, Fira Code Nerd Font, and JetBrains Mono.
 
 ### Shell, dotfiles, tmux, and language tools
 
+- After the formulae are installed, it registers the Homebrew `bash` in
+  `/etc/shells` (using `sudo`, without duplicating an existing entry) and
+  changes the current account's default login shell to it. The new shell
+  applies to new terminal sessions.
 - Clones Bash-it to `~/.bash-it` with a shallow checkout. An existing checkout
   and any local changes in it are preserved.
 - Clones the public dotfiles repository to `~/.dotfiles`. Its `script/setup`
@@ -96,7 +86,6 @@ It also installs these casks and fonts:
 
 ### Keyboard and macOS preferences
 
-- Uses the F1–F12 keys as standard function keys.
 - Sets keyboard repeat to the fastest configured value (`KeyRepeat = 1`).
 - Enables full keyboard access for controls (`AppleKeyboardUIMode = 3`).
 - Maps the built-in keyboard's Caps Lock key to Control, both persistently and

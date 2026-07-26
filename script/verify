@@ -56,13 +56,18 @@ else
   fail "Homebrew"
 fi
 
+brew_bash=""
+if command -v brew >/dev/null 2>&1; then
+  brew_bash="$(brew --prefix)/bin/bash"
+fi
+
 account_name="$(id -un)"
 login_shell="$(dscacheutil -q user -a name "$account_name" |
   awk '$1 == "shell:" { print $2; exit }')"
-if [[ "$login_shell" == "/bin/bash" ]]; then
-  ok "default login shell is /bin/bash"
+if [[ -n "$brew_bash" && "$login_shell" == "$brew_bash" ]]; then
+  ok "default login shell is $brew_bash"
 else
-  fail "default login shell /bin/bash (run: chsh -s /bin/bash)"
+  fail "default login shell ${brew_bash:-Homebrew bash} (run: chsh -s ${brew_bash:-\"\$(brew --prefix)/bin/bash\"})"
 fi
 
 if git -C "$BASH_IT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1 &&
@@ -72,7 +77,7 @@ else
   fail "Bash-it checkout at $BASH_IT_DIR"
 fi
 
-bash_it_login_check="$(/bin/bash -lic \
+bash_it_login_check="$("${brew_bash:-/bin/bash}" -lic \
   'if [[ -n ${BASH_IT:-} && -r ${BASH_IT}/bash_it.sh ]]; then printf __DEV_MAC_BASH_IT_ACTIVE__; fi' \
   2>/dev/null || true)"
 if [[ "$bash_it_login_check" == *"__DEV_MAC_BASH_IT_ACTIVE__"* ]]; then
