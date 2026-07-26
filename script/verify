@@ -180,8 +180,7 @@ else
 fi
 
 defaults_ok=true
-[[ "$(defaults read NSGlobalDomain com.apple.keyboard.fnState 2>/dev/null || true)" == "1" ]] || defaults_ok=false
-[[ "$(defaults read NSGlobalDomain KeyRepeat 2>/dev/null || true)" == "1" ]] || defaults_ok=false
+[[ "$(defaults read NSGlobalDomain KeyRepeat 2>/dev/null || true)" == "2" ]] || defaults_ok=false
 [[ "$(defaults read NSGlobalDomain AppleKeyboardUIMode 2>/dev/null || true)" == "3" ]] || defaults_ok=false
 [[ "$(defaults read com.apple.TimeMachine DoNotOfferNewDisksForBackup 2>/dev/null || true)" == "1" ]] || defaults_ok=false
 [[ "$(defaults read com.apple.menuextra.clock DateFormat 2>/dev/null || true)" == "EEE MMM d  h:mm:ss a" ]] || defaults_ok=false

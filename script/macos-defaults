@@ -84,8 +84,7 @@ configure_internal_caps_lock() {
 }
 
 progress "Applying macOS keyboard, Spotlight, Mission Control, Time Machine, and clock defaults"
-defaults write NSGlobalDomain com.apple.keyboard.fnState -bool true
-defaults write NSGlobalDomain KeyRepeat -int 1
+defaults write NSGlobalDomain KeyRepeat -int 2
 defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
 defaults write com.apple.TimeMachine DoNotOfferNewDisksForBackup -bool true
 defaults write com.apple.menuextra.clock DateFormat -string "EEE MMM d  h:mm:ss a"
@@ -113,8 +112,7 @@ for dock_app in "Brave Browser" Ghostty 1Password; do
   fi
 done
 
-verify_user_default NSGlobalDomain com.apple.keyboard.fnState 1
-verify_user_default NSGlobalDomain KeyRepeat 1
+verify_user_default NSGlobalDomain KeyRepeat 2
 verify_user_default NSGlobalDomain AppleKeyboardUIMode 3
 verify_user_default com.apple.TimeMachine DoNotOfferNewDisksForBackup 1
 verify_user_default com.apple.menuextra.clock DateFormat "EEE MMM d  h:mm:ss a"

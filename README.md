@@ -86,7 +86,7 @@ runs `script/bootstrap`. The bootstrap performs all of the following actions.
 
 ### Keyboard and macOS preferences
 
-- Sets keyboard repeat to the fastest configured value (`KeyRepeat = 1`).
+- Sets keyboard repeat rate (`KeyRepeat = 2`).
 - Enables full keyboard access for controls (`AppleKeyboardUIMode = 3`).
 - Maps the built-in keyboard's Caps Lock key to Control, both persistently and
   for the current login session.
